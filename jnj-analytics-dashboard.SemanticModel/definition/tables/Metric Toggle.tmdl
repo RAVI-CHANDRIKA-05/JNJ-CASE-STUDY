@@ -1,0 +1,24 @@
+table 'Metric Toggle'
+	lineageTag: bced8597-95ee-4f73-9946-04ac4d2c1f49
+
+	column Metric
+		dataType: string
+		lineageTag: 3abd41c5-2624-4a64-a97d-45f134e48ac6
+		summarizeBy: none
+		sourceColumn: Metric
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Metric Toggle' = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i45WCk7MSS1WitWJVnIvyi8uVggoyk/LLFGKjQUA", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Metric = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Metric", type text}})
+				in
+				    #"Changed Type"
+
+	changedProperty = Name
+
+	annotation PBI_ResultType = Table
+

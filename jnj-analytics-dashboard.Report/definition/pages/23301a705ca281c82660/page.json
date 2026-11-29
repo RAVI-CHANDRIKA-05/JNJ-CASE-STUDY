@@ -1,0 +1,88 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "23301a705ca281c82660",
+  "displayName": "Q2",
+  "displayOption": "FitToPage",
+  "height": 1080,
+  "width": 1920,
+  "objects": {
+    "background": [
+      {
+        "properties": {
+          "image": {
+            "image": {
+              "name": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'Picture1.png'"
+                  }
+                }
+              },
+              "url": {
+                "expr": {
+                  "ResourcePackageItem": {
+                    "PackageName": "RegisteredResources",
+                    "PackageType": 1,
+                    "ItemName": "Picture14397219873168.png"
+                  }
+                }
+              },
+              "scaling": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'Normal'"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    ],
+    "outspacePane": [
+      {
+        "properties": {
+          "width": {
+            "expr": {
+              "Literal": {
+                "Value": "202L"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "visualInteractions": [
+    {
+      "source": "c9c9c0cebabf530eed46",
+      "target": "30e1f2691fcab1920dbc",
+      "type": "NoFilter"
+    },
+    {
+      "source": "4ef3354d91d6980e15d8",
+      "target": "7529174faa89c8944d7b",
+      "type": "NoFilter"
+    },
+    {
+      "source": "4ef3354d91d6980e15d8",
+      "target": "adcc95c4f5c6a277039f",
+      "type": "NoFilter"
+    },
+    {
+      "source": "4ef3354d91d6980e15d8",
+      "target": "106946e903b7661bea01",
+      "type": "NoFilter"
+    },
+    {
+      "source": "4ef3354d91d6980e15d8",
+      "target": "88b6546acbc1df644dcc",
+      "type": "NoFilter"
+    },
+    {
+      "source": "4ef3354d91d6980e15d8",
+      "target": "42932c3165f656f71d6b",
+      "type": "NoFilter"
+    }
+  ]
+}

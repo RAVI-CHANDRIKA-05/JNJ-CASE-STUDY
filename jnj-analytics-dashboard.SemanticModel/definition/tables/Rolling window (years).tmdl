@@ -1,0 +1,26 @@
+table 'Rolling window (years)'
+	lineageTag: b8dffa7c-2ac4-45ad-b5a5-f698f234856d
+
+	measure 'Window Value' = SELECTEDVALUE('Rolling window (years)'[Rolling window (years)])
+		formatString: 0
+		lineageTag: 89e43532-4a4d-49eb-b50c-484fca5b5299
+
+	column 'Rolling window (years)'
+		formatString: 0
+		lineageTag: b9456d57-da8f-43c7-95fa-939aed61fbc3
+		summarizeBy: none
+		sourceColumn: [Value]
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 0
+				}
+
+		annotation SummarizationSetBy = User
+
+	partition 'Rolling window (years)' = calculated
+		mode: import
+		source = GENERATESERIES(2, 4, 1)
+
+	annotation PBI_Id = 3d1885d406344831abff7046ee921261
+

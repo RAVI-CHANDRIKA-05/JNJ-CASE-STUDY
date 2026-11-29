@@ -1,0 +1,502 @@
+table Sales
+	lineageTag: 296dc529-15c3-4eb6-9c1e-42834fb3d344
+
+	measure '#CY Sales' = SUM (Sales[CY Sale])
+		formatString: #,0.00
+		displayFolder: 0 Measures
+		lineageTag: 6efeb0d7-f30d-46c0-8849-944eb487ebd1
+
+	measure '#PY Sales' = SUM ( Sales[PY Sale] )
+		formatString: #,0.00
+		displayFolder: 0 Measures
+		lineageTag: 6644f803-fa19-46d7-b2c0-e3913147c1cc
+
+	measure '#CY GP' = SUM ( Sales[CY GP] )
+		formatString: #,0.00
+		displayFolder: 0 Measures
+		lineageTag: 1951f1a2-68c3-48f3-a0e1-92bdde1cc944
+
+	measure '#GP %' = ```
+			DIVIDE ( [#CY GP], [#CY Sales] )
+			
+			```
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: 0 Measures
+		lineageTag: 1db16632-7989-4f23-86d3-3b3b7738c422
+
+	measure 'Selected Metric' = SELECTEDVALUE ( 'Metric Toggle'[Metric], "Sales" )
+		displayFolder: 0 Measures Q1
+		lineageTag: d5015df9-320a-4624-b563-da6252259b73
+
+	measure 'Selected Value' =
+			
+			SWITCH ( [Selected Metric], "Sales", [#CY Sales], "Gross Profit", [#CY GP] )
+		formatString: #,0.00
+		displayFolder: 0 Measures Q1
+		lineageTag: 97c54b4e-e370-45da-869b-1962aac0e8b5
+
+	measure 'Rank in Country' =
+			
+			IF (
+			    NOT ISBLANK ( [Selected Value] ),
+			    RANKX (
+			        CALCULATETABLE ( VALUES ( Sales[Customer] ), REMOVEFILTERS ( Sales[Customer] ) ),
+			        [Selected Value], , DESC, Skip
+			    )
+			)
+		formatString: 0
+		displayFolder: 0 Measures Q1
+		lineageTag: 0f9ebe1f-4173-4365-a243-91b8d9b9ab94
+
+	measure 'Q1 Graph Title' =
+			"Top 5 customers by " & [Selected Metric] & " in "
+			    & COALESCE ( SELECTEDVALUE ( Sales[Country] ), "each country" )
+			    & ", for year " & COALESCE ( SELECTEDVALUE ( Sales[Year] ), "all years" )
+		displayFolder: 0 Measures Q1
+		lineageTag: 3a364526-0854-4939-b08f-432eb5b43477
+
+	measure 'Page1 Title' = "Who are our Top 5 customers based on sales or gross profit by country?"
+		displayFolder: 0 Measures Q1
+		lineageTag: e98780ad-3611-4ee0-879b-7f1c77508ed9
+
+	measure 'Top 5 total' =
+			
+			SUMX ( VALUES ( Sales[Customer] ), IF ( [Rank in Country] <= 5, [Selected Value] ) )
+		formatString: 0.00
+		displayFolder: 0 Measures Q1
+		lineageTag: 209b8e25-6da1-4191-a829-db150c0c4f6e
+
+	measure 'Top Customer ID' =
+			
+			CONCATENATEX (
+			    FILTER ( VALUES ( Sales[Customer] ), [Rank in Country] = 1 ),
+			    Sales[Customer], ", "
+			)
+		displayFolder: 0 Measures Q1
+		lineageTag: fc153aa8-33c9-49bd-b7b7-48f07bd10aef
+
+	measure 'Top Customer Value' =
+			
+			SUMX ( VALUES ( Sales[Customer] ), IF ( [Rank in Country] = 1, [Selected Value] ) )
+		formatString: #,0.00
+		displayFolder: 0 Measures Q1
+		lineageTag: b12979b6-ebb0-4ee3-ad81-5b85816bcf02
+
+	measure 'Share of top 5' =
+			
+			DIVIDE ( [Top 5 total], CALCULATE ( [Selected Value], REMOVEFILTERS ( Sales[Customer] ) ) )
+		formatString: 0%;-0%;0%
+		displayFolder: 0 Measures Q1
+		lineageTag: ff1f7208-cfa1-4e6d-a3b0-be30714999d9
+
+	measure 'Matrix Title' = "Top 5 customers by " & [Selected Metric] & " for all countries and for year " & COALESCE ( SELECTEDVALUE ( Sales[Year] ), "all years")
+		displayFolder: 0 Measures Q1
+		lineageTag: 93d91435-4b09-417d-9021-e41c8454e516
+
+	measure 'Page 2 Title' = "Which customers are growing faster than their country, and which are slower?"
+		displayFolder: 0 Measures Q2
+		lineageTag: 81aa8ba5-ecbd-40da-8185-fe7a27317cc1
+
+	measure 'Country Growth %' =
+			
+			VAR cy = CALCULATE ( SUM ( Sales[CY Sale] ), ALLEXCEPT ( Sales, Sales[Country], Sales[Year] ) )
+			VAR py = CALCULATE ( SUM ( Sales[PY Sale] ), ALLEXCEPT ( Sales, Sales[Country], Sales[Year] ) )
+			RETURN
+			    DIVIDE ( cy - py, py )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 0 Measures Q2
+		lineageTag: f8fc6a72-01d0-481a-8f37-0b12d68fb6f1
+
+	measure 'Customer Growth %' = IF ( [#PY Sales] > 0, DIVIDE ( [#CY Sales], [#PY Sales] ) - 1 )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 0 Measures Q2
+		lineageTag: ad84c339-1d58-4ab8-b277-e810ae8605b3
+
+	measure 'Growth vs Benchmark (pp)' = [Customer Growth %] - [Country Growth %]
+		displayFolder: 0 Measures Q2
+		lineageTag: 0a2d9567-d2fd-482b-bc5d-8297ac04b062
+
+		formatStringDefinition = "+0.0%;-0.0%;0.0%"
+
+	measure 'Benchmark Class' =
+			
+			SWITCH (
+			    TRUE (),
+			    [#PY Sales] <= 0 || ISBLANK ( [#PY Sales] ), "No PY base",
+			    [Customer Growth %] >= [Country Growth %], "Above benchmark",
+			    "Below benchmark"
+			)
+		displayFolder: 0 Measures Q2
+		lineageTag: bdb12986-a2d9-4de1-b40e-3818a25dc8df
+
+	measure 'Customers Above' = ```
+			
+			SUMX ( VALUES ( Sales[Customer] ), IF ( [Benchmark Class] = "Above benchmark", 1, 0 ) )
+			
+			```
+		formatString: 0
+		displayFolder: 0 Measures Q2
+		lineageTag: 10dac5b3-2016-47d8-9528-a68f2ec0b09c
+
+	measure 'Customers Below' = ```
+			
+			SUMX ( VALUES ( Sales[Customer] ), IF ( [Benchmark Class] = "Below benchmark", 1, 0 ) )
+			
+			```
+		formatString: 0
+		displayFolder: 0 Measures Q2
+		lineageTag: 8a4633e1-8509-427c-b0d9-964b997854ab
+
+	measure 'Customers No PY Base' = ```
+			
+			SUMX ( VALUES ( Sales[Customer] ), IF ( [Benchmark Class] = "No PY base", 1, 0 ) )
+			
+			```
+		formatString: 0
+		displayFolder: 0 Measures Q2
+		lineageTag: 2464f7d9-c22e-4e30-affb-24a15861c708
+
+	measure 'Sales Share from Above-Benchmark %' =
+			
+			DIVIDE (
+			    SUMX ( VALUES ( Sales[Customer] ), IF ( [Benchmark Class] = "Above benchmark", [#CY Sales] ) ),
+			    [#CY Sales]
+			)
+		formatString: 0%;-0%;0%
+		displayFolder: 0 Measures Q2
+		lineageTag: 5706a163-a46a-4f84-a031-40efef138175
+
+	measure 'Q2 Graph Title2' = ```
+			"Customers above / below country benchmark" 
+			    & ", for the year " & COALESCE ( SELECTEDVALUE ( Sales[Year] ), "all years" )
+			```
+		displayFolder: 0 Measures Q2
+		lineageTag: 064c980f-b52a-4b81-bdc2-0e9fbe7b6a15
+
+	measure 'Q2 Graph Title1' =
+			" Customer growth vs "
+			    & COALESCE ( SELECTEDVALUE ( Sales[Country] ), "Country")
+			    & " benchmark of "
+			    & FORMAT ( [Country Growth %], "0.0%" )
+			    & ", for the year " & COALESCE ( SELECTEDVALUE ( Sales[Year] ), "all years" )
+		displayFolder: 0 Measures Q2
+		lineageTag: 0e17f680-1519-4f7c-92f8-d82aa6dc19e0
+
+	measure 'Best Customer Growth %' =
+			
+			MAXX ( VALUES ( Sales[Customer] ), [Customer Growth %] )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 0 Measures Q2
+		lineageTag: e832ba70-e61f-4c44-be2f-2653c28b6d2e
+
+	measure 'Growth vs Benchmark (pts)' = ( [Customer Growth %] - [Country Growth %] ) * 100
+		displayFolder: 0 Measures Q2
+		lineageTag: b4396800-f662-4214-92c1-b84676c15a1e
+
+		formatStringDefinition = "+0.00 pp;-0.00 pp;0.00 pp"
+
+	measure 'Q2 Table Title' =
+			
+			"Customer details: growth vs "
+			    & COALESCE ( SELECTEDVALUE ( Sales[Country] ), "country" )
+			    & " benchmark ("
+			    & FORMAT ( [Country Growth %], "0.0%" )
+			    & "), for the year "
+			    & COALESCE ( SELECTEDVALUE ( Sales[Year] ), "all years" )
+		displayFolder: 0 Measures Q2
+		lineageTag: 0ef615cd-a09e-433b-80b9-df2626e582da
+
+	measure 'Window Years' = SELECTEDVALUE ( 'Rolling window (years)'[Rolling window (years)], 3 )
+		formatString: 0
+		displayFolder: 0 Measures Q3
+		lineageTag: 98fb2496-b4f2-49b3-80e8-f7be190fb516
+
+	measure 'Rolling Sales' = ```
+			
+			VAR n    = [Window Years]
+			VAR y    = MAX ( 'Dim Year'[Year] )
+			VAR minY = CALCULATE ( MIN ( 'Dim Year'[Year] ), ALL ( 'Dim Year' ) )
+			RETURN
+			    IF (
+			        y - n + 1 >= minY,                       // show only complete windows
+			        CALCULATE (
+			            [#CY Sales],
+			            FILTER ( ALL ( 'Dim Year'[Year] ), 'Dim Year'[Year] <= y && 'Dim Year'[Year] > y - n )
+			        )
+			    )
+			
+			```
+		formatString: 0.00
+		displayFolder: 0 Measures Q3
+		lineageTag: 527eee2c-edd5-48ea-8ac4-e185f83342e0
+
+	measure 'Country Growth % (LFL)' =
+			
+			VAR cy = CALCULATE ( SUM ( Sales[CY Sale] ), ALLEXCEPT ( Sales, Sales[Country], Sales[Year] ), Sales[PY Sale] > 0 )
+			VAR py = CALCULATE ( SUM ( Sales[PY Sale] ), ALLEXCEPT ( Sales, Sales[Country], Sales[Year] ), Sales[PY Sale] > 0 )
+			RETURN
+			    DIVIDE ( cy - py, py )
+		displayFolder: 0 Measures Q2
+		lineageTag: 7395cef2-4490-4d16-9f7b-ecc3f9b9aef7
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Q2 LFL Note' =
+			
+			IF (
+			    ABS ( [Country Growth %] - [Country Growth % (LFL)] ) > 0.005,
+			    "Excluding customers with no prior-year base, country growth is "
+			        & FORMAT ( [Country Growth % (LFL)], "0.0%" ) & ".",
+			    ""
+			)
+		displayFolder: 0 Measures Q2
+		lineageTag: 69ce6b7f-344c-4634-b76c-b6a73efb542f
+
+	measure 'Q2 Insight' =
+			
+			VAR ctry = COALESCE ( SELECTEDVALUE ( Sales[Country] ), "Selected countries" )
+			VAR n    = DISTINCTCOUNT ( Sales[Customer] )
+			VAR br   = UNICHAR ( 10 ) & UNICHAR ( 10 )
+			VAR lfl  =
+			    IF (
+			        ABS ( [Country Growth %] - [Country Growth % (LFL)] ) > 0.005,
+			        br & "When customers with no prior-year sales are excluded, the country growth stands at "
+			            & FORMAT ( [Country Growth % (LFL)], "0.0%" ) & "."
+			    )
+			RETURN
+			    ctry & ":" & br
+			        & [Customers Above] & " out of " & n & " customers beat the "
+			        & FORMAT ( [Country Growth %], "0.0%" ) & " benchmark and generate "
+			        & FORMAT ( [Sales Share from Above-Benchmark %], "0%" ) & " of the top " & n & " customers' sales."
+			        & br
+			        & "The best growing customer is " & [Best Customer ID]
+			        & ", with growth of " & FORMAT ( [Best Customer Growth %], "0%" ) & "."
+			        & lfl
+		displayFolder: 0 Measures Q2
+		lineageTag: f864e9fa-f03f-4d65-8ff0-a477544a0d69
+
+	measure 'Best Customer ID' =
+			
+			CONCATENATEX (
+			    TOPN ( 1, VALUES ( Sales[Customer] ), [Customer Growth %], DESC ),
+			    Sales[Customer], ", "
+			)
+		displayFolder: 0 Measures Q2
+		lineageTag: 28b42bf2-55f7-4807-9876-f1966774f703
+
+	measure 'Top-10 rolling sales, selected year' = ```
+			
+			VAR ly = CALCULATE ( MAX ( 'Dim Year'[Year] ), ALL ( 'Dim Year' ) )
+			RETURN
+			    SUMX (
+			        FILTER ( VALUES ( Sales[Customer] ), [US Total Rank] <= 10 ),
+			        CALCULATE ( [Rolling Sales], 'Dim Year'[Year] = ly )
+			    )
+			
+			```
+		displayFolder: 0 Measures Q3
+		lineageTag: badbe589-1a2f-49bf-bec9-fcb8e253ec97
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Q3 Title' =
+			
+			"Rolling " & [Window Years] & "-year sales: US top 10 customers"
+		displayFolder: 0 Measures Q3
+		lineageTag: 17fa202d-2827-49ec-976e-42f500f6841a
+
+	measure 'US Total Rank' = ```
+			
+			VAR total = CALCULATE ( [#CY Sales], ALL ( 'Dim Year' ) )
+			RETURN
+			    IF (
+			        NOT ISBLANK ( total ),
+			        RANKX (
+			            CALCULATETABLE ( VALUES ( Sales[Customer] ), ALL ( Sales[Customer] ), ALL ( 'Dim Year' ), Sales[Country] = "US" ),
+			            CALCULATE ( [#CY Sales], ALL ( 'Dim Year' ) ), total, DESC, Skip
+			        )
+			    )
+			
+			```
+		formatString: 0
+		displayFolder: 0 Measures Q3
+		lineageTag: be9ebecc-ef5a-4c60-a147-9b1c24dce2fd
+
+	measure 'Page 3 Title' = "Which US customers have bought the most over a rolling 2–4 years?"
+		displayFolder: 0 Measures Q3
+		lineageTag: 1e49a12b-52d0-461c-87e6-e81a29ed8fa3
+
+	measure 'Q3 Insight' =
+			
+			VAR ly     = CALCULATE ( MAX ( 'Dim Year'[Year] ), ALL ( 'Dim Year' ) )
+			VAR cohort = FILTER ( VALUES ( Sales[Customer] ), [US Total Rank] <= 10 )
+			VAR top1   = TOPN ( 1, cohort, CALCULATE ( [Rolling Sales], 'Dim Year'[Year] = ly ), DESC )
+			VAR topVal = SUMX ( top1, CALCULATE ( [Rolling Sales], 'Dim Year'[Year] = ly ) )
+			VAR lapsed = COUNTROWS ( FILTER ( cohort, ISBLANK ( CALCULATE ( [Rolling Sales], 'Dim Year'[Year] = ly ) ) ) )
+			RETURN
+			    "In the " & [Window Years] & " years to " & ly & ", the US top 10 generated "
+			        & FORMAT ( [Top-10 rolling sales, selected year] / 1000000, "0.0" ) & "M in sales. The largest customer, "
+			        & CONCATENATEX ( top1, Sales[Customer], ", " ) & ", accounts for "
+			        & FORMAT ( DIVIDE ( topVal, [Top-10 rolling sales, selected year] ), "0%" ) & " of it. "
+			        & lapsed & " of the 10 have no sales in this window."
+		displayFolder: 0 Measures Q3
+		lineageTag: e960be96-ef6d-407b-9d92-2dc5b5034e6d
+
+	measure 'Q3 Bar Title' =
+			
+			"Rolling " & [Window Years] & "-year sales ending "
+			    & CALCULATE ( MAX ( 'Dim Year'[Year] ), ALL ( 'Dim Year' ) )
+		displayFolder: 0 Measures Q3
+		lineageTag: 9eb4e643-8cff-40a2-b17e-ac14b4732768
+
+	measure 'Page 4 Title' = "Notes"
+		lineageTag: e7671731-6a4d-4394-8a70-7f8c60f62da7
+
+	measure Notes =
+			"Data: 600 rows, 8 countries × 5 years × 15 customers. It's a top-15 extract, so growth describes those customers, not the whole country. No currency is given.
+			
+			Cleaning: UK name shortened. Customer set as text. Nothing deleted; anomalies flagged (19 rows with PY = 0, 1 negative PY, 1 with GP above sales, 8 with margins under 0.5%).
+			
+			Q1: Rank within country and year, by Sales or Gross Profit.
+			
+			Q2: Benchmark = total CY ÷ total PY − 1 per country and year. Classes: Above, Below, No PY base. A like-for-like benchmark is shown where it differs (US 2023: 17.9% reported, −4.4% excluding customers with no PY base).
+			
+			Q3: US top 10 by total sales 2019–2023. Rolling sum of CY sales over 2, 3 or 4 years; incomplete windows are blank; a missing year counts as zero, so figures are a lower bound."
+		lineageTag: c1ef2f4e-589c-4ade-9ca7-f06ac82ea8b4
+
+	column Country
+		dataType: string
+		lineageTag: d1173493-90a2-49ba-a554-a7dc62f36ee6
+		summarizeBy: none
+		sourceColumn: Country
+
+		annotation SummarizationSetBy = Automatic
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: 71492c68-b0a0-4485-9bbb-3ca383f6a82e
+		summarizeBy: none
+		sourceColumn: Year
+
+		annotation SummarizationSetBy = Automatic
+
+	column Customer
+		dataType: string
+		lineageTag: fae0b01d-5489-40cc-937e-86f2396c2199
+		summarizeBy: none
+		sourceColumn: Customer
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'CY Sale'
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 740379e6-35c3-4c86-bb78-9c4a820fd029
+		summarizeBy: sum
+		sourceColumn: CY Sale
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'PY Sale'
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 4842e07a-d16b-4df0-a8ed-dba526f7873a
+		summarizeBy: sum
+		sourceColumn: PY Sale
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'CY GP'
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 4b124abf-c6ba-48da-9f3c-9abb1099c2d5
+		summarizeBy: sum
+		sourceColumn: CY GP
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'PY GP'
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 64fab854-24fa-43af-b590-ed8354eab7c9
+		summarizeBy: sum
+		sourceColumn: PY GP
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Flag PY Zero'
+		dataType: string
+		lineageTag: 16f63065-4812-4830-9c4d-2b5a273b9553
+		summarizeBy: none
+		sourceColumn: Flag PY Zero
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Flag PY Negative'
+		dataType: string
+		lineageTag: 0480f4f6-96ab-4c83-9085-5e24f27c4fd2
+		summarizeBy: none
+		sourceColumn: Flag PY Negative
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Flag GP > Sale'
+		dataType: string
+		lineageTag: 01cdc430-58cb-4d5f-b488-f67471f231ce
+		summarizeBy: none
+		sourceColumn: Flag GP > Sale
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Flag Near Zero GP'
+		dataType: string
+		lineageTag: c042f4f3-2e76-41cb-a34a-6121150b918a
+		summarizeBy: none
+		sourceColumn: Flag Near Zero GP
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Class (column)' = ```
+			
+			VAR cy = CALCULATE ( SUM ( Sales[CY Sale] ), ALLEXCEPT ( Sales, Sales[Country], Sales[Year] ) )
+			VAR py = CALCULATE ( SUM ( Sales[PY Sale] ), ALLEXCEPT ( Sales, Sales[Country], Sales[Year] ) )
+			VAR bench = DIVIDE ( cy - py, py )
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        Sales[PY Sale] <= 0, "No PY base",
+			        DIVIDE ( Sales[CY Sale], Sales[PY Sale] ) - 1 >= bench, "Above benchmark",
+			        "Below benchmark"
+			    )
+			
+			```
+		displayFolder: 0 Measures Q2
+		lineageTag: e3ce1c5d-ec3e-49be-9071-d9bac25ed933
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Sales = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("F:\Personal\INTERVIEWPREP\JNJCASE STUDY\jnj-viz-case-study\jnj-viz-case-study\data\raw\JnJ_Screening_Viz_CaseStudy.xlsx"), null, true),
+				    Data_Sheet = Source{[Item="Data",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(Data_Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Country", type text}, {"Year", Int64.Type}, {"Customer", type text}, {"CY Sale", type number}, {"PY Sale", type number}, {"CY GP", type number}, {"PY GP", type number}}),
+				    #"Replaced Value" = Table.ReplaceValue(#"Changed Type","United Kingdom of Great Britain and Northern Ireland","UK",Replacer.ReplaceText,{"Country"}),
+				    #"Added Custom" = Table.AddColumn(#"Replaced Value", "Flag PY Zero", each [PY Sale]=0),
+				    #"Added Custom1" = Table.AddColumn(#"Added Custom", "Flag PY Negative", each [PY Sale]<0),
+				    #"Added Custom2" = Table.AddColumn(#"Added Custom1", "Flag GP > Sale", each [CY GP]>[CY Sale]),
+				    #"Added Custom3" = Table.AddColumn(#"Added Custom2", "Flag Near Zero GP", each [CY Sale]<>0 and Number.Abs([CY GP] / [CY Sale]) <0.005),
+				    #"Changed Type1" = Table.TransformColumnTypes(#"Added Custom3",{{"Flag PY Zero", type text}, {"Flag PY Negative", type text}, {"Flag GP > Sale", type text}, {"Flag Near Zero GP", type text}})
+				in
+				    #"Changed Type1"
+
+	changedProperty = Name
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

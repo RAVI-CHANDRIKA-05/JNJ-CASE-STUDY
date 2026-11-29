@@ -1,0 +1,8 @@
+.DS_Store
+~$*
+*.tmp
+__pycache__/
+.venv/
+*.pbi_autorecover
+**/.pbi/localSettings.json
+**/.pbi/cache.abf

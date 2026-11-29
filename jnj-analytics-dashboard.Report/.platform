@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "jnj-analytics-dashboard"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "a0a1967f-c84a-48c7-9890-54517bf5a2b5"
+  }
+}

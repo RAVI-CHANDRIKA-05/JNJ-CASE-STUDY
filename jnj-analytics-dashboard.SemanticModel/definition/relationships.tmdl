@@ -1,0 +1,4 @@
+relationship 884a59f7-9535-7999-d542-880f5972e3ff
+	fromColumn: Sales.Year
+	toColumn: 'Dim Year'.Year
+

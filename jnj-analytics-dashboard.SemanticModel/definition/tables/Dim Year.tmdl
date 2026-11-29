@@ -1,0 +1,18 @@
+table 'Dim Year'
+	lineageTag: 18443754-7e8d-493a-b5d2-834456399786
+
+	column Year
+		formatString: 0
+		lineageTag: 4964f820-3475-4f32-93c0-9d784c00b9c3
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Year]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Dim Year' = calculated
+		mode: import
+		source = SELECTCOLUMNS ( GENERATESERIES ( 2019, 2023, 1 ), "Year", [Value] )
+
+	annotation PBI_Id = a45085e2671b48f1ad8d39208e47d33c
+
