@@ -7,6 +7,7 @@
 1. Top 5 customers by **Sales / Gross Profit (toggle)** in each country
 2. Country sales growth as a **benchmark**; classify customers above / below it
 3. **Rolling 2 / 3 / 4-year sales** (user selectable) for the **US top 10** customers
+> Assumptions and data-quality notes: [docs/assumptions.md](docs/assumptions.md)
 
 ## Key findings
 1. **US 2023:** the top 5 customers generate 9.44M, 67% of the top-15 customers' sales.
@@ -38,7 +39,7 @@
 - The file is a **top-15-customer extract** per country-year, so growth figures describe those customers, not the total country.
 - A customer missing from a year counts as **zero sales** in the rolling sums, so rolling figures are a lower bound.
 - Customer 1308530 (24.8M in 2020 only, near-zero gross profit) is in the US top 10 by total sales; it is kept and noted on the page.
-- Full details: `docs/assumptions.md`.
+- Full details: [docs/assumptions.md](docs/assumptions.md)
 
 ## How to open
 - **Power BI Desktop:** open `jnj-analytics-dashboard.pbip` (project format, readable in Git), or the `.pbix` in `dashboard/`.
@@ -54,7 +55,7 @@
 | `dashboard/` | `.pbix` and PDF export |
 | `data/raw/` | Original workbook, untouched |
 | `screenshots/` | One PNG per page |
-| `docs/assumptions.md` | Data findings and every assumption made |
+| [`docs/assumptions.md`](docs/assumptions.md) | Data findings and every assumption made |
 
 ## Screenshots
 ![Q1: Top 5 customers](screenshots/page1.png)
