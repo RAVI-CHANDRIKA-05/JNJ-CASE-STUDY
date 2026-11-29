@@ -45,7 +45,7 @@
 - **Power BI Desktop:** open `jnj-analytics-dashboard.pbip` (project format, readable in Git), or the `.pbix` in `dashboard/`.
 - A PDF export of the report is in `dashboard/`.
 - All DAX measures are in `jnj-analytics-dashboard.SemanticModel/definition/tables/`.
-- You can also have a glimpse of report here ![online report](https://ravi-chandrika-05.github.io/JNJ-CASE-STUDY/)
+- You can also have a glimpse of report here [online report](https://ravi-chandrika-05.github.io/JNJ-CASE-STUDY/)
 
 ## Repo layout
 | Path | What |
