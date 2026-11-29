@@ -1,0 +1,64 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sales and gross profit case study | Power BI</title>
+<style>
+:root{--bg:#f4f6f8;--card:#fff;--tx:#1f2937;--mu:#6b7280;--navy:#0b3c5d;--bar:#2f6db5;--ln:#dde2e8;--ok:#1e8e7e;--bad:#e4572e}
+@media(prefers-color-scheme:dark){:root{--bg:#10171e;--card:#18222c;--tx:#e6ebf0;--mu:#9aa5b1;--navy:#8fc1e3;--bar:#5b9bd5;--ln:#2a3744;--ok:#3cb8a6;--bad:#f0805a}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:860px;margin:0 auto;padding:40px 20px 64px}
+h1,h2{font-family:Georgia,'Times New Roman',serif;color:var(--navy);line-height:1.2;font-weight:700}
+h1{font-size:2.1rem;margin:0 0 10px}h2{font-size:1.4rem;margin:0 0 8px}
+.lede{color:var(--mu);margin:0 0 28px;max-width:62ch}
+section{background:var(--card);border:1px solid var(--ln);border-radius:10px;padding:24px;margin:0 0 20px}
+p{max-width:68ch;margin:0 0 14px}.mu{color:var(--mu);font-size:.9rem}
+.seg{display:inline-flex;border:1px solid var(--ln);border-radius:8px;overflow:hidden;margin:4px 0 14px}
+.seg button{font:inherit;font-size:.9rem;padding:6px 14px;border:0;background:transparent;color:var(--tx);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--navy);color:var(--card)}
+.seg button:focus-visible{outline:2px solid var(--bar);outline-offset:-2px}
+.row{display:grid;grid-template-columns:96px 1fr 64px;gap:10px;align-items:center;margin:5px 0;font-size:.9rem}
+.track{height:16px}.b{height:100%;background:var(--bar);border-radius:3px;min-width:2px}
+.row span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+table{border-collapse:collapse;width:100%;font-size:.9rem;font-variant-numeric:tabular-nums}
+th,td{padding:6px 8px;border-bottom:1px solid var(--ln);text-align:right}th:first-child,td:first-child{text-align:left}
+th{color:var(--mu);font-weight:600}.us td{font-weight:700}
+figure{margin:18px 0 0}figure img{width:100%;border:1px solid var(--ln);border-radius:8px;display:block}
+ul{padding-left:20px;max-width:68ch;margin:0 0 14px}li{margin:4px 0}
+a{color:var(--bar)}.links a{margin-right:18px}
+</style></head><body><main>
+<h1>Sales and gross profit case study</h1>
+<p class="lede">Three questions on 600 rows of customer sales data (8 countries, 2019 to 2023), answered in Power BI. Below: the answer to each, a small interactive view of the numbers, and a screenshot of the report page.</p>
+<p class="links"><a href="https://github.com/RAVI-CHANDRIKA-05/JNJ-CASE-STUDY">GitHub repo</a><a href="https://github.com/RAVI-CHANDRIKA-05/JNJ-CASE-STUDY/tree/main/dashboard">Report files (.pbix, PDF)</a><a href="https://github.com/RAVI-CHANDRIKA-05/JNJ-CASE-STUDY/blob/main/docs/assumptions.md">Assumptions</a></p>
+
+<section><h2>Who are the top 5 customers in each country?</h2>
+<p>In the US in 2023 the top 5 customers made 9.44M in sales, 67% of the top-15 customers' sales. The report ranks customers within each country and year, and a toggle switches between sales and gross profit.</p>
+<div class="seg" id="m"><button aria-pressed="true" data-k="sales">Sales</button><button aria-pressed="false" data-k="gp">Gross profit</button></div>
+<div id="q1"></div><p class="mu">US, 2023, in millions. Customer IDs as given in the data.</p>
+<figure><img src="screenshots/page1.png" alt="Report page 1: top 5 customers by sales or gross profit" onerror="this.parentNode.remove()"></figure></section>
+
+<section><h2>Which customers are growing faster than their country?</h2>
+<p>The benchmark is each country's total sales growth. US growth in 2023 is 17.9% as reported, but -4.4% when customer 1308508 (2.66M sales, none the year before) is left out, and only 4 of the US's 15 customers beat the benchmark. Customers with no prior-year sales are a separate group because their growth is undefined.</p>
+<table id="q2"></table><p class="mu">2023. Excl. no-PY = growth without customers that have no prior-year sales.</p>
+<figure><img src="screenshots/page2.png" alt="Report page 2: customer growth against the country benchmark" onerror="this.parentNode.remove()"></figure></section>
+
+<section><h2>Which US customers bought the most over a rolling 2 to 4 years?</h2>
+<p>Customer 101234565 is the largest over the last three years, but its sales fell to 1.32M in 2023 from 3.64M in 2022. Customer 2642831 is rising. Three of the US top 10 by total sales have no sales in the latest window, so the historical top 10 is not today's.</p>
+<div class="seg" id="w"><button aria-pressed="false" data-k="2">2 years</button><button aria-pressed="true" data-k="3">3 years</button><button aria-pressed="false" data-k="4">4 years</button></div>
+<div id="q3"></div><p class="mu">Rolling sales ending 2023, in millions. The top 10 are chosen by total sales 2019 to 2023; a year with no data counts as zero.</p>
+<figure><img src="screenshots/page3.png" alt="Report page 3: rolling sales for the US top 10 customers" onerror="this.parentNode.remove()"></figure></section>
+
+<section><h2>About the data</h2>
+<ul><li>Each country-year lists exactly 15 customers, so growth describes those customers, not the whole country.</li>
+<li>Anomalies are flagged, not deleted: 19 rows with no prior-year sales, 1 negative value, 1 with profit above sales, 8 with margins under 0.5%.</li>
+<li>No currency is given, so values are plain sales and gross profit.</li></ul>
+<p class="mu">Built in Power BI with DAX and Power Query. Full method and assumptions are in the repo.</p></section>
+</main>
+<script>
+const D={"q1": {"sales": [["2642831", 3.31], ["1308508", 2.66], ["2446966", 1.54], ["101234565", 1.32], ["1239623", 0.6]], "gp": [["2446966", 0.55], ["101234565", 0.46], ["2642831", 0.19], ["1239623", 0.11], ["1237068", 0.1]]}, "q2": [["Australia", 18.6, 18.6, 9, 6, 0], ["Brazil", 36.1, 36.1, 6, 9, 0], ["France", 24.4, 24.4, 7, 8, 0], ["Germany", 35.3, 35.3, 6, 9, 0], ["Italy", 37.4, 31.4, 6, 8, 1], ["Japan", 24.0, 24.0, 7, 8, 0], ["UK", 33.8, 29.1, 7, 7, 1], ["US", 17.9, -4.4, 4, 10, 1]], "q3": {"2": [["2642831", 5.65], ["101234565", 4.96], ["2446966", 3.6], ["1308508", 2.66], ["1239623", 1.2], ["2642794", 0.87], ["2530576", 0.58], ["2330006", 0.0], ["1308530", 0.0], ["1309439", 0.0]], "3": [["101234565", 7.97], ["2642831", 7.02], ["2446966", 5.1], ["1308508", 2.66], ["2642794", 2.24], ["1239623", 1.78], ["2530576", 1.23], ["2330006", 0.0], ["1308530", 0.0], ["1309439", 0.0]], "4": [["1308530", 24.8], ["101234565", 10.53], ["2642831", 7.67], ["2446966", 6.22], ["2330006", 3.49], ["2642794", 3.24], ["1308508", 2.66], ["1239623", 2.32], ["1309439", 1.98], ["2530576", 1.98]]}};
+function bars(el,rows){const m=Math.max(...rows.map(r=>r[1]),0.01);
+el.innerHTML=rows.map(r=>'<div class="row"><span>'+r[0]+'</span><span class="track"><div class="b" style="width:'+(r[1]/m*100)+'%"></div></span><span>'+(r[1]>0?r[1].toFixed(2)+'M':'none')+'</span></div>').join('')}
+function seg(id,fn){const s=document.getElementById(id);s.onclick=e=>{const b=e.target.closest('button');if(!b)return;
+s.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));fn(b.dataset.k)};fn(s.querySelector('[aria-pressed=true]').dataset.k)}
+seg('m',k=>bars(document.getElementById('q1'),D.q1[k]));
+seg('w',k=>bars(document.getElementById('q3'),D.q3[k]));
+document.getElementById('q2').innerHTML='<tr><th>Country</th><th>Benchmark</th><th>Excl. no-PY</th><th>Above</th><th>Below</th><th>No PY</th></tr>'+
+D.q2.map(r=>'<tr'+(r[0]=='US'?' class="us"':'')+'><td>'+r[0]+'</td><td>'+r[1]+'%</td><td>'+r[2]+'%</td><td>'+r[3]+'</td><td>'+r[4]+'</td><td>'+r[5]+'</td></tr>').join('');
+</script></body></html>
