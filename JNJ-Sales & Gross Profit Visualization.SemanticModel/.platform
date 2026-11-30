@@ -2,10 +2,10 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
   "metadata": {
     "type": "SemanticModel",
-    "displayName": "jnj-analytics-dashboard"
+    "displayName": "JNJ-Sales & Gross Profit Visualization"
   },
   "config": {
     "version": "2.0",
-    "logicalId": "71b8f299-16e4-413c-a7d5-7fe87c659ec4"
+    "logicalId": "d004f044-de93-4fbf-99bb-908daa1dd618"
   }
 }

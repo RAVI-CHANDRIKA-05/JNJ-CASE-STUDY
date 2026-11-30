@@ -3,7 +3,7 @@
   "artifacts": [
     {
       "report": {
-        "path": "jnj-analytics-dashboard.Report"
+        "path": "JNJ-Sales & Gross Profit Visualization.Report"
       }
     }
   ],

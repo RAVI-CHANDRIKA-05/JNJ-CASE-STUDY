@@ -2,10 +2,10 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
   "metadata": {
     "type": "Report",
-    "displayName": "jnj-analytics-dashboard"
+    "displayName": "JNJ-Sales & Gross Profit Visualization"
   },
   "config": {
     "version": "2.0",
-    "logicalId": "a0a1967f-c84a-48c7-9890-54517bf5a2b5"
+    "logicalId": "e4080450-3620-46b7-9639-b609ffd5d230"
   }
 }

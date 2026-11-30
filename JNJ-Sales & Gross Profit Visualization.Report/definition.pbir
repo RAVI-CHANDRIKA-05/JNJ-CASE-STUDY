@@ -2,7 +2,7 @@
   "version": "4.0",
   "datasetReference": {
     "byPath": {
-      "path": "../jnj-analytics-dashboard.SemanticModel"
+      "path": "../JNJ-Sales & Gross Profit Visualization.SemanticModel"
     }
   }
 }
